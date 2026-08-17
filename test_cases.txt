@@ -1,0 +1,29 @@
+TÀI LIỆU KIỂM THỬ (TEST CASES) - MEDCARE AUTH SYSTEM
+
+--------------------------------------------------------------------------------
+1. TRƯỜNG HỢP 1: Bác sĩ đăng nhập và tạo đơn thuốc thành công
+--------------------------------------------------------------------------------
+- Bước 1 (Register): Đăng ký tài khoản với role "doctor" 
+  (username: bacsi_huy, pass: 123456).
+- Bước 2 (Login): Đăng nhập với tài khoản "bacsi_huy" -> Hệ thống cấp Access Token hợp lệ có chứa role "doctor".
+- Bước 3 (Call API): Dùng Token này để gắn vào Header (Authorization: Bearer <token>) và gọi POST /api/v1/prescriptions.
+-> KẾT QUẢ MONG ĐỢI: HTTP 200 OK. Hệ thống trả về thông báo: "Đơn thuốc điện tử đã được ký và khởi tạo thành công."
+
+--------------------------------------------------------------------------------
+2. TRƯỜNG HỢP 2: Dược sĩ đăng nhập, bị từ chối tạo đơn nhưng được xem đơn
+--------------------------------------------------------------------------------
+- Bước 1 (Register): Đăng ký tài khoản với role "pharmacist" 
+  (username: duocsi_lan, pass: 123456).
+- Bước 2 (Login): Đăng nhập bằng tài khoản "duocsi_lan" -> Lấy Access Token chứa role "pharmacist".
+- Bước 3 (Call API Tạo đơn): Dùng Token gọi POST /api/v1/prescriptions.
+-> KẾT QUẢ MONG ĐỢI: HTTP 403 Forbidden. Thông báo lỗi: "Không đủ quyền hạn. Chỉ bác sĩ mới được phép ký đơn thuốc."
+- Bước 4 (Call API Xem đơn): Vẫn dùng Token đó gọi tiếp GET /api/v1/prescriptions/view.
+-> KẾT QUẢ MONG ĐỢI: HTTP 200 OK. Thông báo: "Truy xuất danh sách đơn thuốc điện tử thành công."
+
+--------------------------------------------------------------------------------
+3. TRƯỜNG HỢP 3: Dùng token bị sửa đổi (Giả mạo chữ ký/Dữ liệu)
+--------------------------------------------------------------------------------
+- Bước 1: Lấy một Token thật hợp lệ từ hệ thống (VD của bác sĩ hoặc dược sĩ).
+- Bước 2: Chủ ý xóa hoặc thay thế 1 ký tự bất kỳ ở phần Signature (phần thứ 3 sau dấu chấm cuối cùng của chuỗi JWT).
+- Bước 3: Dùng Token giả mạo này gọi GET /api/v1/prescriptions/view.
+-> KẾT QUẢ MONG ĐỢI: HTTP 401 Unauthorized. Hệ thống chặn lại lập tức với thông báo lỗi: "Invalid token" (Lỗi không thể giải mã chữ ký).
